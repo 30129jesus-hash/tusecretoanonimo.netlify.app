@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0B0E17">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="Whisper - Confiesa tus secretos de forma anonima">
+    <title>Whisper - Confesiones Anonimas</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230B0E17'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='%23FF4D6A'>🔒</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        :root{--bg:#0B0E17;--bg2:#111627;--card:#161B2E;--card2:#1C2238;--bdr:#1E2642;--tx:#E4E4ED;--tx2:#7B83A0;--ac:#FF4D6A;--acg:rgba(255,77,106,.2);--ac2:#FFB347;--ok:#4ADE80;--err:#FF4D6A;--navh:68px;--r:16px;--rs:10px}
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;min-height:100dvh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+        h1,h2,h3,h4{font-family:'Space Grotesk','DM Sans',sans-serif}
+        ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:4px}
+
+        /* ===== SCREENS ===== */
+        .screen{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s ease}
+        .screen.out{opacity:0;pointer-events:none}
+        .screen.gone{display:none}
+
+        /* Splash */
+        #splash{background:var(--bg);z-index:9999}
+        .sp-icon{width:86px;height:86px;border-radius:24px;background:linear-gradient(135deg,var(--ac),#ff8fa3);display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 0 55px var(--acg);animation:sp 1.4s ease-in-out infinite}
+        @keyframes sp{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+        .sp-t{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;margin-top:16px;color:var(--tx)}
+        .sp-s{color:var(--tx2);font-size:12px;margin-top:4px}
+
+        /* Login */
+        #login{background:var(--bg);z-index:9997;padding:30px 28px}
+        .lg-logo{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,var(--ac),#ff8fa3);display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 0 40px var(--acg);margin-bottom:14px}
+        .lg-title{font-size:26px;font-weight:700;margin-bottom:4px}
+        .lg-sub{color:var(--tx2);font-size:13px;margin-bottom:32px;text-align:center;max-width:280px;line-height:1.5}
+        .lg-field{width:100%;max-width:320px;margin-bottom:14px}
+        .lg-label{font-size:11px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:block}
+        .lg-input-row{display:flex;gap:8px;align-items:center}
+        .lg-input{flex:1;padding:12px 14px;border-radius:var(--rs);background:var(--card);border:1px solid var(--bdr);color:var(--tx);font-size:15px;font-family:inherit;outline:none;transition:border-color .2s}
+        .lg-input:focus{border-color:var(--ac)}
+        .lg-input::placeholder{color:var(--tx2)}
+        .lg-btn-sm{width:40px;height:40px;border-radius:var(--rs);background:var(--card);border:1px solid var(--bdr);color:var(--tx2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+        .lg-btn-sm:hover{background:var(--card2);color:var(--tx)}
+        .lg-btn-sm .material-icons-round{font-size:18px}
+        .lg-pin-wrap{display:flex;gap:10px;justify-content:center;margin-bottom:6px}
+        .lg-pin-dot{width:42px;height:48px;border-radius:10px;background:var(--card);border:2px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--tx);transition:all .2s}
+        .lg-pin-dot.filled{border-color:var(--ac);background:rgba(255,77,106,.08)}
+        .lg-pin-dot.error{border-color:var(--err);animation:shake .4s ease}
+        @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+        .lg-numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:260px;margin:0 auto;width:100%}
+        .lg-num{height:52px;border-radius:var(--rs);background:var(--card);border:1px solid var(--bdr);color:var(--tx);font-size:20px;font-weight:600;font-family:'Space Grotesk',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;-webkit-user-select:none;user-select:none}
+        .lg-num:active{transform:scale(.94);background:var(--card2)}
+        .lg-num.empty{background:transparent;border-color:transparent;cursor:default}
+        .lg-num.del{background:transparent;border-color:transparent;color:var(--tx2)}
+        .lg-num.del:active{color:var(--err)}
+        .lg-hint{font-size:12px;color:var(--tx2);margin-top:16px;text-align:center;min-height:18px}
+        .lg-hint.err{color:var(--err)}
+        .lg-footer{position:absolute;bottom:30px;font-size:11px;color:var(--tx2);opacity:.4}
+
+        /* Onboarding */
+        #onboard{background:var(--bg);z-index:9996;padding:40px 28px}
+        .ob-sl{display:none;flex-direction:column;align-items:center;text-align:center;animation:fu .45s ease}
+        .ob-sl.active{display:flex}
+        @keyframes fu{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+        .ob-ic{width:105px;height:105px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:46px;margin-bottom:26px}
+        .ob-ic.i1{background:rgba(255,77,106,.1)}.ob-ic.i2{background:rgba(255,179,71,.1)}.ob-ic.i3{background:rgba(74,222,128,.1)}
+        .ob-tt{font-size:22px;font-weight:700;margin-bottom:10px}
+        .ob-ds{color:var(--tx2);font-size:13px;line-height:1.65;max-width:300px;margin-bottom:34px}
+        .ob-dots{display:flex;gap:8px;margin-bottom:26px}
+        .ob-d{width:8px;height:8px;border-radius:50%;background:var(--bdr);transition:all .3s}
+        .ob-d.on{width:22px;border-radius:4px;background:var(--ac)}
+        .ob-btn{background:linear-gradient(135deg,var(--ac),#ff8fa3);color:#fff;border:none;padding:12px 42px;border-radius:50px;font-size:14px;font-weight:600;font-family:'Space Grotesk',sans-serif;cursor:pointer;transition:transform .15s}
+        .ob-btn:active{transform:scale(.96)}
+
+        /* ===== APP ===== */
+        #app{display:none;min-height:100vh;min-height:100dvh;padding-bottom:var(--navh)}
+        #app.vis{display:block;animation:fu .4s ease}
+        .app-hd{position:sticky;top:0;z-index:100;background:rgba(11,14,23,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--bdr);padding:11px 16px;display:flex;align-items:center;justify-content:space-between}
+        .app-logo{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--ac)}
+        .hd-acts{display:flex;gap:5px}
+        .hd-b{width:34px;height:34px;border-radius:50%;background:var(--card);border:1px solid var(--bdr);color:var(--tx2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s}
+        .hd-b:hover{background:var(--card2);color:var(--tx)}
+        .hd-b .material-icons-round{font-size:18px}
+
+        #sbar{display:none;padding:9px 14px;background:var(--bg2);border-bottom:1px solid var(--bdr)}
+        #sbar.open{display:block}
+        #sinput{width:100%;padding:8px 14px;border-radius:50px;background:var(--card);border:1px solid var(--bdr);color:var(--tx);font-size:13px;outline:none;font-family:inherit}
+        #sinput:focus{border-color:var(--ac)}
+        #sinput::placeholder{color:var(--tx2)}
+
+        .page{display:none;padding:12px 12px 18px}
+        .page.on{display:block;animation:fu .3s ease}
+
+        .ff{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+        .ff::-webkit-scrollbar{display:none}
+        .fc{flex-shrink:0;padding:5px 12px;border-radius:50px;font-size:11px;font-weight:500;background:var(--card);border:1px solid var(--bdr);color:var(--tx2);cursor:pointer;transition:all .2s;white-space:nowrap}
+        .fc.on{background:var(--ac);border-color:var(--ac);color:#fff}
+
+        /* Post */
+        .pc{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);margin-bottom:11px;overflow:hidden;transition:transform .12s}
+        .pc:active{transform:scale(.988)}
+        .pc-bar{height:3px;width:100%}
+        .pc-body{padding:14px 14px 10px;position:relative}
+        .pc-cat{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+        .pc-txt{font-size:14px;line-height:1.62;color:var(--tx);margin-bottom:10px;word-wrap:break-word}
+        .pc-meta{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--tx2)}
+        .pc-av{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;background:var(--bg2)}
+        .pc-bookmark{margin-left:auto;background:none;border:none;color:var(--tx2);cursor:pointer;padding:2px 4px;border-radius:6px;transition:all .2s;display:flex;align-items:center;gap:3px;font-size:11px;font-family:inherit}
+        .pc-bookmark:hover{background:var(--bg2)}
+        .pc-bookmark.saved{color:var(--ac2)}
+        .pc-bookmark .material-icons-round{font-size:16px}
+        .pc-acts{display:flex;align-items:center;border-top:1px solid var(--bdr);padding:1px 3px}
+        .pa{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;padding:8px 0;color:var(--tx2);font-size:11px;cursor:pointer;border-radius:var(--rs);transition:all .12s;border:none;background:none;font-family:inherit}
+        .pa:hover{background:var(--bg2)}
+        .pa.on{color:var(--ac)}
+        .pa .material-icons-round{font-size:17px}
+        .re{font-size:15px}.rc{font-size:10px;font-weight:500;min-width:6px;text-align:center}
+
+        /* Explore */
+        .eg{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}
+        .ec{border-radius:var(--r);padding:18px 12px;cursor:pointer;transition:transform .12s,box-shadow .2s;position:relative;overflow:hidden;border:1px solid transparent}
+        .ec:active{transform:scale(.96)}
+        .ec:hover{box-shadow:0 4px 20px rgba(0,0,0,.3)}
+        .ec-i{font-size:28px;margin-bottom:7px}.ec-n{font-weight:600;font-size:13px;margin-bottom:2px}.ec-c{font-size:10px;opacity:.7}
+
+        /* Trending */
+        .ti{display:flex;align-items:flex-start;gap:11px;padding:12px 0;border-bottom:1px solid var(--bdr)}
+        .ti-r{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;min-width:30px;text-align:center;color:var(--ac);opacity:.65}
+        .ti-t{font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .ti-s{display:flex;gap:10px;margin-top:5px;font-size:10px;color:var(--tx2)}
+        .ti-s span{display:flex;align-items:center;gap:3px}
+
+        /* Profile */
+        .prc{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:22px 16px;text-align:center;margin-bottom:16px}
+        .pr-av{width:60px;height:60px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 10px;border:2px solid var(--ac)}
+        .pr-n{font-size:17px;font-weight:700;margin-bottom:2px}
+        .pr-pin{font-size:11px;color:var(--tx2);margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:5px}
+        .pr-pin .material-icons-round{font-size:13px}
+        .pr-sts{display:flex;justify-content:center;gap:22px}
+        .pr-st{text-align:center}
+        .pr-st-n{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:var(--ac)}
+        .pr-st-l{font-size:9px;color:var(--tx2);margin-top:1px}
+        .pr-sec{margin-bottom:16px}
+        .pr-sec-t{font-size:12px;font-weight:600;margin-bottom:9px;display:flex;align-items:center;gap:6px}
+        .pr-sec-t .material-icons-round{font-size:16px;color:var(--ac)}
+        .pr-mi{display:flex;align-items:center;gap:10px;padding:11px 13px;background:var(--card);border:1px solid var(--bdr);border-radius:var(--rs);cursor:pointer;transition:background .15s;margin-bottom:6px}
+        .pr-mi:hover{background:var(--card2)}
+        .pr-mi .material-icons-round{font-size:18px;color:var(--tx2)}
+        .pr-mi span{flex:1;font-size:12px}
+        .pr-mi.danger span{color:var(--err)}
+        .pr-mi.danger .material-icons-round{color:var(--err)}
+
+        /* Bottom nav */
+        #bnav{position:fixed;bottom:0;left:0;right:0;height:var(--navh);z-index:200;background:rgba(11,14,23,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-around;padding-bottom:env(safe-area-inset-bottom,0)}
+        .nv{display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;padding:6px 12px;color:var(--tx2);transition:color .2s;background:none;border:none;font-family:inherit}
+        .nv.on{color:var(--ac)}.nv .material-icons-round{font-size:22px}.nv span:last-child{font-size:9px;font-weight:500}
+        .nv-c{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#ff8fa3);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;margin-top:-16px;box-shadow:0 4px 16px var(--acg);transition:transform .12s}
+        .nv-c:active{transform:scale(.9)}.nv-c .material-icons-round{font-size:24px}
+
+        /* Modals */
+        .mbg{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center}
+        .mbg.open{display:flex}
+        .ms{background:var(--bg2);border:1px solid var(--bdr);border-bottom:none;border-radius:20px 20px 0 0;width:100%;max-width:500px;max-height:86dvh;overflow-y:auto;padding:16px;animation:su .3s cubic-bezier(.16,1,.3,1)}
+        @keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+        .mh{width:32px;height:4px;border-radius:2px;background:var(--bdr);margin:0 auto 14px}
+        .mt{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;margin-bottom:16px}
+
+        .c-ta{width:100%;min-height:120px;max-height:200px;background:var(--card);border:1px solid var(--bdr);border-radius:var(--rs);padding:12px;color:var(--tx);font-family:inherit;font-size:14px;resize:vertical;outline:none;transition:border-color .2s}
+        .c-ta:focus{border-color:var(--ac)}.c-ta::placeholder{color:var(--tx2)}
+        .cc{font-size:10px;color:var(--tx2);text-align:right;margin-top:4px}.cc.w{color:var(--ac2)}.cc.d{color:var(--err)}
+        .cs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+        .co{padding:6px 11px;border-radius:50px;font-size:11px;font-weight:500;cursor:pointer;transition:all .2s;border:1px solid var(--bdr);background:var(--card);color:var(--tx2)}
+        .co.sel{border-color:transparent;color:#fff}
+        .csub{width:100%;padding:12px;border:none;border-radius:50px;font-size:14px;font-weight:600;font-family:'Space Grotesk',sans-serif;cursor:pointer;transition:all .12s;background:linear-gradient(135deg,var(--ac),#ff8fa3);color:#fff}
+        .csub:disabled{opacity:.3;cursor:not-allowed}.csub:active:not(:disabled){transform:scale(.97)}
+
+        .cmi{display:flex;gap:8px;padding:10px 0;border-bottom:1px solid var(--bdr)}
+        .cm-av{width:26px;height:26px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+        .cm-n{font-size:10px;font-weight:600;color:var(--tx2)}.cm-tx{font-size:13px;line-height:1.5;margin-top:2px}.cm-tm{font-size:9px;color:var(--tx2);margin-top:2px;opacity:.6}
+        .cmr{display:flex;gap:8px;margin-top:12px;position:sticky;bottom:0;padding-top:8px;background:var(--bg2)}
+        .cm-in{flex:1;padding:8px 12px;border-radius:50px;background:var(--card);border:1px solid var(--bdr);color:var(--tx);font-size:12px;font-family:inherit;outline:none}
+        .cm-in:focus{border-color:var(--ac)}
+        .cm-snd{width:36px;height:36px;border-radius:50%;background:var(--ac);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s}
+        .cm-snd:active{transform:scale(.9)}
+
+        #toasts{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+        .toast{padding:10px 18px;border-radius:50px;font-size:11px;font-weight:500;background:var(--card);border:1px solid var(--bdr);color:var(--tx);box-shadow:0 5px 20px rgba(0,0,0,.4);white-space:nowrap;animation:tI .3s ease,tO .3s ease 2.3s forwards}
+        .toast.ok{border-color:var(--ok);color:var(--ok)}.toast.er{border-color:var(--err);color:var(--err)}
+        @keyframes tI{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes tO{to{opacity:0;transform:translateY(-14px)}}
+
+        .empty{text-align:center;padding:44px 18px;color:var(--tx2)}.empty .material-icons-round{font-size:44px;opacity:.2;margin-bottom:10px}.empty p{font-size:12px}
+
+        .gl1{position:fixed;top:-160px;right:-160px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,var(--acg) 0%,transparent 70%);pointer-events:none;z-index:0;opacity:.3}
+        .gl2{position:fixed;bottom:-140px;left:-140px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,179,71,.07) 0%,transparent 70%);pointer-events:none;z-index:0;opacity:.2}
+        @keyframes rp{0%{transform:scale(1)}30%{transform:scale(1.3)}60%{transform:scale(.93)}100%{transform:scale(1)}}.rp{animation:rp .3s ease}
+
+        @media(min-width:600px){.page{max-width:500px;margin:0 auto}.app-hd{max-width:500px;margin:0 auto}#bnav{max-width:500px;left:50%;transform:translateX(-50%);border-radius:16px 16px 0 0}#sbar{max-width:500px;margin:0 auto}.eg{grid-template-columns:repeat(3,1fr)}}
+        @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    </style>
+</head>
+<body>
+<div class="gl1"></div><div class="gl2"></div>
+
+<!-- SPLASH -->
+<div class="screen" id="splash">
+    <div class="sp-icon">🔒</div>
+    <div class="sp-t">Whisper</div>
+    <div class="sp-s">Confesiones Anonimas</div>
+</div>
+
+<!-- LOGIN -->
+<div class="screen gone" id="login">
+    <div class="lg-logo">🔒</div>
+    <div class="lg-title">Whisper</div>
+    <div class="lg-sub">Crea tu perfil anonimo con un PIN para que tus datos nunca se pierdan</div>
+    <div class="lg-field">
+        <label class="lg-label">Tu alias anonimo</label>
+        <div class="lg-input-row">
+            <input class="lg-input" id="lg-alias" type="text" maxlength="20" placeholder="Ej: Lobo Solitario">
+            <button class="lg-btn-sm" id="lg-refresh" aria-label="Nuevo alias"><span class="material-icons-round">refresh</span></button>
+        </div>
+    </div>
+    <div class="lg-field">
+        <label class="lg-label">Tu PIN de acceso (4 digitos)</label>
+        <div class="lg-pin-wrap" id="lg-dots">
+            <div class="lg-pin-dot"></div><div class="lg-pin-dot"></div>
+            <div class="lg-pin-dot"></div><div class="lg-pin-dot"></div>
+        </div>
+    </div>
+    <div class="lg-numpad" id="lg-numpad">
+        <button class="lg-num" data-v="1">1</button><button class="lg-num" data-v="2">2</button><button class="lg-num" data-v="3">3</button>
+        <button class="lg-num" data-v="4">4</button><button class="lg-num" data-v="5">5</button><button class="lg-num" data-v="6">6</button>
+        <button class="lg-num" data-v="7">7</button><button class="lg-num" data-v="8">8</button><button class="lg-num" data-v="9">9</button>
+        <button class="lg-num empty"></button><button class="lg-num" data-v="0">0</button><button class="lg-num del" id="lg-del"><span class="material-icons-round" style="font-size:22px">backspace</span></button>
+    </div>
+    <div class="lg-hint" id="lg-hint"></div>
+    <div class="lg-footer">Tus datos se guardan localmente en tu dispositivo</div>
+</div>
+
+<!-- ONBOARDING -->
+<div class="screen gone" id="onboard">
+    <div class="ob-sl active" data-s="0"><div class="ob-ic i1">🤫</div><div class="ob-tt">Tus secretos, tu refugio</div><div class="ob-ds">Un lugar seguro donde puedes compartir lo que llevas dentro sin que nadie sepa quien eres.</div></div>
+    <div class="ob-sl" data-s="1"><div class="ob-ic i2">🔒</div><div class="ob-tt">100% Anonimo</div><div class="ob-ds">Tu identidad esta protegida. Solo veras un apodo al azar. Sin perfiles reales, sin rastros.</div></div>
+    <div class="ob-sl" data-s="2"><div class="ob-ic i3">💬</div><div class="ob-tt">Conecta sin revelar</div><div class="ob-ds">Reacciona, comenta y descubre que no eres el unico. Miles de secretos te esperan.</div></div>
+    <div class="ob-dots"><div class="ob-d on" data-d="0"></div><div class="ob-d" data-d="1"></div><div class="ob-d" data-d="2"></div></div>
+    <button class="ob-btn" id="ob-btn">Siguiente</button>
+</div>
+
+<!-- APP -->
+<div id="app">
+    <header class="app-hd">
+        <div class="app-logo">Whisper</div>
+        <div class="hd-acts">
+            <button class="hd-b" id="btn-search" aria-label="Buscar"><span class="material-icons-round">search</span></button>
+        </div>
+    </header>
+    <div id="sbar"><input type="text" id="sinput" placeholder="Buscar secretos..."></div>
+    <div class="page on" id="page-feed"><div class="ff" id="ff"></div><div id="fl"></div></div>
+    <div class="page" id="page-explore"><h2 style="font-size:19px;font-weight:700;margin-bottom:2px">Explorar</h2><p style="font-size:11px;color:var(--tx2);margin-bottom:2px">Descubre secretos por categoria</p><div class="eg" id="eg"></div></div>
+    <div class="page" id="page-trending"><h2 style="font-size:19px;font-weight:700;margin-bottom:2px">Populares</h2><p style="font-size:11px;color:var(--tx2);margin-bottom:12px">Los secretos con mas reacciones</p><div id="tl"></div></div>
+    <div class="page" id="page-profile"><div id="prc"></div></div>
+
+    <div class="mbg" id="m-create"><div class="ms"><div class="mh"></div><div class="mt">Nuevo secreto</div><textarea class="c-ta" id="c-text" placeholder="Escribe tu secreto aqui... Nadie sabra que eres tu" maxlength="500"></textarea><div class="cc" id="c-cc">0 / 500</div><div style="font-size:11px;font-weight:600;color:var(--tx2);margin-bottom:6px">Categoria</div><div class="cs" id="c-cs"></div><button class="csub" id="c-sub" disabled>Publicar de forma anonima</button></div></div>
+    <div class="mbg" id="m-cm"><div class="ms"><div class="mh"></div><div class="mt">Comentarios</div><div id="cm-l"></div><div class="cmr"><input class="cm-in" id="cm-in" placeholder="Escribe un comentario anonimo..." maxlength="200"><button class="cm-snd" id="cm-snd" aria-label="Enviar"><span class="material-icons-round" style="font-size:16px">send</span></button></div></div></div>
+    <div class="mbg" id="m-view"><div class="ms" id="m-vc"></div></div>
+
+    <div id="toasts"></div>
+    <nav id="bnav">
+        <button class="nv on" data-p="feed" aria-label="Inicio"><span class="material-icons-round">home</span><span>Inicio</span></button>
+        <button class="nv" data-p="explore" aria-label="Explorar"><span class="material-icons-round">explore</span><span>Explorar</span></button>
+        <button class="nv-c" id="btn-create" aria-label="Crear"><span class="material-icons-round">add</span></button>
+        <button class="nv" data-p="trending" aria-label="Populares"><span class="material-icons-round">whatshot</span><span>Popular</span></button>
+        <button class="nv" data-p="profile" aria-label="Perfil"><span class="material-icons-round">person</span><span>Perfil</span></button>
+    </nav>
+</div>
+
+<script>
+// ===== CATEGORIAS =====
+var CATS={amor:{n:'Amor',i:'❤️‍🔥',g:'linear-gradient(135deg,#FF4D6A,#FF8FA3)',c:'#FF4D6A',bg:'rgba(255,77,106,.1)'},familia:{n:'Familia',i:'🏠',g:'linear-gradient(135deg,#FFB347,#FFD28A)',c:'#FFB347',bg:'rgba(255,179,71,.1)'},trabajo:{n:'Trabajo',i:'💼',g:'linear-gradient(135deg,#4ECDC4,#7EDDD6)',c:'#4ECDC4',bg:'rgba(78,205,196,.1)'},amigos:{n:'Amigos',i:'🤝',g:'linear-gradient(135deg,#4ADE80,#86EFAC)',c:'#4ADE80',bg:'rgba(74,222,128,.1)'},sociedad:{n:'Sociedad',i:'🌍',g:'linear-gradient(135deg,#60A5FA,#93C5FD)',c:'#60A5FA',bg:'rgba(96,165,250,.1)'},personal:{n:'Personal',i:'🧠',g:'linear-gradient(135deg,#F472B6,#F9A8D4)',c:'#F472B6',bg:'rgba(244,114,182,.1)'},oscuro:{n:'Oscuro',i:'🌑',g:'linear-gradient(135deg,#DC2626,#F87171)',c:'#DC2626',bg:'rgba(220,38,38,.1)'},humor:{n:'Humor',i:'😂',g:'linear-gradient(135deg,#FBBF24,#FDE68A)',c:'#FBBF24',bg:'rgba(251,191,36,.1)'}};
+var ADJ=['Silencioso','Escondido','Nocturno','Misterioso','Solitario','Invisible','Errante','Perdido','Veloz','Sombrío','Fugaz','Salvaje'];
+var NOUN=['Lobo','Buho','Zorro','Cuervo','Gato','Venado','Fenix','Aguila','Tiburon','Puma','Corzo','Halcon'];
+var AVAT=['🦊','🐺','🦉','🐱','🦇','🐍','🦅','🐻','🦁','🐯','🐬','🦋','🐝','🦎','🐈‍⬛'];
+function uid(){return Math.random().toString(36).substr(2,9)}
+function genName(){return ADJ[Math.floor(Math.random()*ADJ.length)]+' '+NOUN[Math.floor(Math.random()*NOUN.length)]}
+function genAv(){return AVAT[Math.floor(Math.random()*AVAT.length)]}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function tAgo(ts){var d=Date.now()-ts,m=Math.floor(d/6e4);if(m<1)return'ahora';if(m<60)return m+' min';var h=Math.floor(m/60);if(h<24)return h+'h';var dd=Math.floor(h/24);if(dd<7)return dd+'d';var w=Math.floor(dd/7);if(w<4)return w+' sem';return new Date(ts).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}
+function totR(s){return(s.r.heart||0)+(s.r.sad||0)+(s.r.shocked||0)+(s.r.laugh||0)}
+function toast(m,t){var c=document.getElementById('toasts'),e=document.createElement('div');e.className='toast '+(t||'');e.textContent=m;c.appendChild(e);setTimeout(function(){if(e.parentNode)e.remove()},2700)}
+
+// ===== ALMACENAMIENTO MULTI-USUARIO =====
+var DB={
+    g:function(k){try{return localStorage.getItem(k)}catch(e){return null}},
+    s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+    gj:function(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}},
+    sj:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+    // Cuentas: { pin: {user, reactions, favs, onboarded} }
+    getAcc:function(pin){var a=this.gj('whisper_accs');return a?a[pin]||null:null},
+    saveAcc:function(pin,data){var a=this.gj('whisper_accs')||{};a[pin]=data;this.sj('whisper_accs',a)},
+    getSession:function(){return this.g('whisper_sess')},
+    setSession:function(pin){this.s('whisper_sess',pin)},
+    clearSession:function(){try{localStorage.removeItem('whisper_sess')}catch(e){}},
+    // Secretos globales (compartidos entre cuentas del dispositivo)
+    getSecrets:function(){var s=this.gj('whisper_secs');return Array.isArray(s)?s:null},
+    setSecrets:function(secs){this.sj('whisper_secs',secs)}
+};
+
+// ===== DATOS INICIALES =====
+var NOW=Date.now();
+var INIT=[
+{id:'s1',text:'Llevo 3 anos enamorado de mi mejor amiga y no me atrevo a decirle nada porque no quiero perderla. Cada vez que sale con alguien, siento que se me rompe algo por dentro.',cat:'amor',r:{heart:234,sad:18,shocked:45,laugh:12},cm:[{id:uid(),text:'Hermano, yo estuve 5 anos asi. Un dia se lo dije y resulto que tambien sentia algo.',u:'u2',av:'🦉',n:'Buho Errante',t:NOW-5e6},{id:uid(),text:'A veces el miedo a perder es mayor que el deseo de tener.',u:'u3',av:'🦊',n:'Zorro Escondido',t:NOW-3e6}],t:NOW-72e5,ui:'u1',ua:'🐺',un:'Lobo Solitario'},
+{id:'s2',text:'Me despidieron hace 2 meses y mi familia sigue creyendo que voy a trabajar todos los dias. Me siento en un parque hasta la hora de volver.',cat:'trabajo',r:{heart:156,sad:89,shocked:67,laugh:5},cm:[{id:uid(),text:'No estas solo. A mucha gente le pasa.',u:'u5',av:'🐻',n:'Oso Invisible',t:NOW-4e6}],t:NOW-144e5,ui:'u4',ua:'🐈‍⬛',un:'Gato Nocturno'},
+{id:'s3',text:'A veces me quedo mirando el techo de madrugada preguntandome si realmente soy feliz o solo estoy acostumbrado a esta vida.',cat:'personal',r:{heart:312,sad:78,shocked:34,laugh:8},cm:[{id:uid(),text:'Esa pregunta es el primer paso.',u:'u6',av:'🦋',n:'Mariposa Fugaz',t:NOW-6e6}],t:NOW-216e5,ui:'u5',ua:'🦋',un:'Mariposa Fugaz'},
+{id:'s4',text:'Le robe 500 pesos a mi mama cuando tenia 12 anos y nunca se lo confese. Me sigue comiendo la culpa 15 anos despues. Mama, lo siento.',cat:'familia',r:{heart:98,sad:145,shocked:23,laugh:2},cm:[],t:NOW-288e5,ui:'u6',ua:'🐍',un:'Serpiente Sombría'},
+{id:'s5',text:'Tengo una cuenta secreta donde solo sigo a gatos y publico poemas que nadie lee. Es mi lugar feliz y nadie lo sabe.',cat:'humor',r:{heart:445,sad:12,shocked:8,laugh:189},cm:[{id:uid(),text:'JAJAJA esto es hermoso.',u:'u9',av:'🐯',n:'Tigre Salvaje',t:NOW-2e6}],t:NOW-432e5,ui:'u7',ua:'🐯',un:'Tigre Salvaje'},
+{id:'s6',text:'Mi pareja cree que soy vegano pero en realidad como carne cuando voy solo al trabajo. Llevo 2 anos con esta mentira.',cat:'humor',r:{heart:67,sad:3,shocked:34,laugh:267},cm:[],t:NOW-504e5,ui:'u8',ua:'🐬',un:'Delfin Veloz'},
+{id:'s7',text:'Fui el responsable de que se cancelara el viaje de graduacion y nadie lo sabe. Mi grupo me odia sin saber por que.',cat:'oscuro',r:{heart:34,sad:56,shocked:123,laugh:0},cm:[],t:NOW-72e5,ui:'u9',ua:'🦇',un:'Murcielago Invisible'},
+{id:'s8',text:'Lloro en la ducha al menos 3 veces por semana pero frente a todos aparento que todo esta bien. Me cansa ser el fuerte del grupo.',cat:'personal',r:{heart:389,sad:201,shocked:45,laugh:3},cm:[{id:uid(),text:'Los mas fuertes son los que permiten ser vulnerables.',u:'u13',av:'🦅',n:'Halcon Nocturno',t:NOW-5e5}],t:NOW-864e5,ui:'u10',ua:'🐻',un:'Oso Invisible'},
+{id:'s9',text:'No me gradue de la universidad pero le di un diploma falso a mis padres. Trabaje desde abajo sin titulo. Culpa y orgullo a la vez.',cat:'trabajo',r:{heart:178,sad:23,shocked:89,laugh:15},cm:[],t:NOW-1008e5,ui:'u11',ua:'🦎',un:'Lagarto Perdido'},
+{id:'s10',text:'Estoy en una relacion que no me hace feliz pero me da miedo estar solo. Es mejor estar con alguien que no me convence?',cat:'amor',r:{heart:267,sad:134,shocked:28,laugh:5},cm:[{id:uid(),text:'Estar solo no es lo mismo que sentirse solo.',u:'u15',av:'🐺',n:'Lobo Errante',t:NOW-9e5}],t:NOW-1152e5,ui:'u12',ua:'🦉',un:'Buho Misterioso'},
+{id:'s11',text:'A los 28 anos descubri que mi padre biologico no lo es, y nadie en mi familia quiere hablar del tema.',cat:'familia',r:{heart:145,sad:198,shocked:156,laugh:0},cm:[],t:NOW-1296e5,ui:'u13',ua:'🐍',un:'Serpiente Escondida'},
+{id:'s12',text:'Pague la deuda de un desconocido en el hospital porque me recordo a mi abuelo. Nunca se enterara, pero me fui llorando de felicidad.',cat:'sociedad',r:{heart:567,sad:34,shocked:23,laugh:2},cm:[{id:uid(),text:'Eres una buena persona.',u:'u21',av:'🦁',n:'Leon Invisible',t:NOW-5e4}],t:NOW-3456e5,ui:'u18',ua:'🦋',un:'Mariposa Solitaria'},
+{id:'s13',text:'A veces finjo tener dolor de cabeza para no ir a reuniones sociales. La gente me agota pero no quiero que me vean como el raro.',cat:'personal',r:{heart:356,sad:45,shocked:12,laugh:89},cm:[{id:uid(),text:'Nada de raro en cuidar tu energia.',u:'u18',av:'🦇',n:'Murcielago Solitario',t:NOW-2e5}],t:NOW-2016e5,ui:'u16',ua:'🦎',un:'Lagarto Invisible'},
+{id:'s14',text:'Le dije a mi mejor amigo que su novia le era infiel. No era verdad. Solo queria que dejaran de salir porque me gustaba el. Me odio.',cat:'amigos',r:{heart:23,sad:67,shocked:234,laugh:0},cm:[],t:NOW-2592e5,ui:'u17',ua:'🐻',un:'Oso Errante'},
+{id:'s15',text:'Me encanta mi trabajo pero le cuento a todos que lo odio para encajar con mis amigos. Si supieran que me gusta, me dirian que soy aburrido.',cat:'sociedad',r:{heart:89,sad:34,shocked:67,laugh:145},cm:[],t:NOW-144e5,ui:'u14',ua:'🦅',un:'Aguila Solitaria'}
+];
+
+// ===== ESTADO =====
+var S={user:null,pin:null,secrets:[],page:'feed',selCat:'todas',selCCat:null,cmSec:null,sq:'',reactions:{},favs:[]};
+
+function loadUser(){
+    var acc=DB.getAcc(S.pin);
+    if(acc){
+        S.user=acc.user;
+        S.reactions=acc.reactions||{};
+        S.favs=acc.favs||[];
+        return acc;
+    }
+    return null;
+}
+
+function saveUser(){
+    if(!S.pin||!S.user)return;
+    DB.saveAcc(S.pin,{
+        user:S.user,
+        reactions:S.reactions,
+        favs:S.favs,
+        onboarded:true
+    });
+}
+
+function loadSecrets(){
+    var secs=DB.getSecrets();
+    S.secrets=Array.isArray(secs)&&secs.length>0?secs:JSON.parse(JSON.stringify(INIT));
+    if(!Array.isArray(secs)||secs.length===0) DB.setSecrets(S.secrets);
+}
+
+function saveSecrets(){DB.setSecrets(S.secrets)}
+
+// ===== LOGIN =====
+var pinVal='';
+function initLogin(){
+    var aliasEl=document.getElementById('lg-alias');
+    aliasEl.value=genName();
+    document.getElementById('lg-refresh').addEventListener('click',function(){aliasEl.value=genName()});
+    // Numpad
+    document.querySelectorAll('#lg-numpad .lg-num[data-v]').forEach(function(btn){
+        btn.addEventListener('click',function(){
+            if(pinVal.length>=4)return;
+            pinVal+=btn.dataset.v;
+            updateDots();
+            // Auto-login al completar 4 dígitos
+            if(pinVal.length===4) setTimeout(tryLogin,200);
+        });
+    });
+    document.getElementById('lg-del').addEventListener('click',function(){
+        pinVal=pinVal.slice(0,-1);updateDots();
+    });
+}
+
+function updateDots(){
+    var dots=document.querySelectorAll('#lg-dots .lg-pin-dot');
+    dots.forEach(function(d,i){
+        d.textContent=i<pinVal.length?'●':'';
+        d.className='lg-pin-dot'+(i<pinVal.length?' filled':'');
+    });
+    document.getElementById('lg-hint').textContent='';
+    document.getElementById('lg-hint').className='lg-hint';
+}
+
+function tryLogin(){
+    var acc=DB.getAcc(pinVal);
+    if(acc){
+        // Iniciar sesión con cuenta existente
+        S.pin=pinVal;
+        S.user=acc.user;
+        S.reactions=acc.reactions||{};
+        S.favs=acc.favs||{};
+        DB.setSession(pinVal);
+        saveUser();
+        loadSecrets();
+        transitionTo(acc.onboarded?'app':'onboard');
+    }else{
+        // Crear cuenta nueva
+        var alias=document.getElementById('lg-alias').value.trim()||genName();
+        S.pin=pinVal;
+        S.user={id:'anon_'+uid(),name:alias,avatar:genAv()};
+        S.reactions={};
+        S.favs=[];
+        DB.setSession(pinVal);
+        saveUser();
+        loadSecrets();
+        transitionTo('onboard');
+    }
+}
+
+// ===== TRANSICIONES DE PANTALLA =====
+function transitionTo(target){
+    var current=null;
+    if(!document.getElementById('splash').classList.contains('gone')) current='splash';
+    else if(!document.getElementById('login').classList.contains('gone')) current='login';
+    else if(!document.getElementById('onboard').classList.contains('gone')) current='onboard';
+
+    if(current){
+        document.getElementById(current).classList.add('out');
+        setTimeout(function(){
+            document.getElementById(current).classList.add('gone');
+            document.getElementById(current).classList.remove('out');
+            if(target==='app') showApp();
+            else if(target==='login') showLogin();
+            else if(target==='onboard') showOnboard();
+        },450);
+    }else{
+        if(target==='app') showApp();
+        else if(target==='login') showLogin();
+        else if(target==='onboard') showOnboard();
+    }
+}
+
+function showLogin(){
+    var el=document.getElementById('login');
+    el.classList.remove('gone','out');
+    pinVal='';updateDots();
+    document.getElementById('lg-alias').value=genName();
+}
+function showOnboard(){
+    obI=0;updOB();
+    var el=document.getElementById('onboard');
+    el.classList.remove('gone','out');
+}
+function showApp(){
+    document.getElementById('app').classList.add('vis');
+    renderPage();
+}
+
+// ===== ONBOARDING =====
+var obI=0;
+function initOB(){
+    document.getElementById('ob-btn').addEventListener('click',function(){
+        if(obI<2){obI++;updOB()}
+        else{saveUser();transitionTo('app')}
+    });
+}
+function updOB(){
+    document.querySelectorAll('.ob-sl').forEach(function(e){e.classList.remove('active')});
+    document.querySelectorAll('.ob-d').forEach(function(e){e.classList.remove('on')});
+    var sl=document.querySelector('.ob-sl[data-s="'+obI+'"]');
+    var dt=document.querySelector('.ob-d[data-d="'+obI+'"]');
+    if(sl)sl.classList.add('active');if(dt)dt.classList.add('on');
+    document.getElementById('ob-btn').textContent=obI===2?'Comenzar':'Siguiente';
+}
+
+// ===== RENDER =====
+function renderFilters(){
+    var c=document.getElementById('ff');
+    var h='<div class="fc'+(S.selCat==='todas'?' on':'')+'" data-c="todas">Todas</div>';
+    for(var k in CATS) h+='<div class="fc'+(S.selCat===k?' on':'')+'" data-c="'+k+'">'+CATS[k].i+' '+CATS[k].n+'</div>';
+    c.innerHTML=h;
+    c.querySelectorAll('.fc').forEach(function(el){el.addEventListener('click',function(){S.selCat=el.dataset.c;renderFilters();renderFeed()})});
+}
+
+function postHTML(s){
+    var cat=CATS[s.cat]||CATS.personal;
+    var ur=S.reactions[s.id]||null;
+    var isFav=S.favs.indexOf(s.id)>=0;
+    return '<article class="pc">'+
+        '<div class="pc-bar" style="background:'+cat.g+'"></div>'+
+        '<div class="pc-body" onclick="viewSec(\''+s.id+'\')">'+
+            '<div class="pc-cat" style="color:'+cat.c+'">'+cat.i+' '+cat.n+'</div>'+
+            '<div class="pc-txt">'+esc(s.text)+'</div>'+
+            '<div class="pc-meta">'+
+                '<div class="pc-av">'+s.ua+'</div>'+
+                '<span>'+esc(s.un)+'</span><span>·</span><span>'+tAgo(s.t)+'</span>'+
+                '<button class="pc-bookmark'+(isFav?' saved':'')+'" onclick="event.stopPropagation();toggleFav(\''+s.id+'\')" aria-label="Guardar">'+
+                    '<span class="material-icons-round">'+(isFav?'bookmark':'bookmark_border')+'</span>'+
+                    (isFav?'<span>Guardado</span>':'')+
+                '</button>'+
+            '</div>'+
+        '</div>'+
+        '<div class="pc-acts">'+
+            '<button class="pa'+(ur==='heart'?' on':'')+'" onclick="react(\''+s.id+'\',\'heart\',this)"><span class="re">❤️</span><span class="rc">'+(s.r.heart||0)+'</span></button>'+
+            '<button class="pa'+(ur==='sad'?' on':'')+'" onclick="react(\''+s.id+'\',\'sad\',this)"><span class="re">😢</span><span class="rc">'+(s.r.sad||0)+'</span></button>'+
+            '<button class="pa'+(ur==='shocked'?' on':'')+'" onclick="react(\''+s.id+'\',\'shocked\',this)"><span class="re">😮</span><span class="rc">'+(s.r.shocked||0)+'</span></button>'+
+            '<button class="pa'+(ur==='laugh'?' on':'')+'" onclick="react(\''+s.id+'\',\'laugh\',this)"><span class="re">😂</span><span class="rc">'+(s.r.laugh||0)+'</span></button>'+
+            '<button class="pa" onclick="openCm(\''+s.id+'\')"><span class="material-icons-round">chat_bubble_outline</span><span class="rc">'+s.cm.length+'</span></button>'+
+            '<button class="pa" onclick="shareSec(\''+s.id+'\')"><span class="material-icons-round">share</span></button>'+
+        '</div></article>';
+}
+
+function renderFeed(){
+    var list=document.getElementById('fl');
+    var f=S.secrets.slice();
+    if(S.selCat!=='todas') f=f.filter(function(s){return s.cat===S.selCat});
+    if(S.sq){var q=S.sq.toLowerCase();f=f.filter(function(s){return s.text.toLowerCase().indexOf(q)>=0||s.un.toLowerCase().indexOf(q)>=0||(CATS[s.cat]&&CATS[s.cat].n.toLowerCase().indexOf(q)>=0)})}
+    f.sort(function(a,b){return b.t-a.t});
+    list.innerHTML=f.length===0?'<div class="empty"><span class="material-icons-round">search_off</span><p>No hay secretos que coincidan</p></div>':f.map(postHTML).join('');
+}
+
+function renderExplore(){
+    var g=document.getElementById('eg');var h='';
+    for(var k in CATS){var cat=CATS[k];var cnt=S.secrets.filter(function(s){return s.cat===k}).length;
+    h+='<div class="ec" style="background:'+cat.bg+';border-color:'+cat.c+'22" onclick="exploreCat(\''+k+'\')"><div class="ec-i">'+cat.i+'</div><div class="ec-n" style="color:'+cat.c+'">'+cat.n+'</div><div class="ec-c">'+cnt+' secretos</div></div>'}
+    g.innerHTML=h;
+}
+
+function renderTrending(){
+    var list=document.getElementById('tl');
+    var sorted=S.secrets.slice().sort(function(a,b){return totR(b)-totR(a)});
+    if(!sorted.length){list.innerHTML='<div class="empty"><span class="material-icons-round">whatshot</span><p>Aun no hay secretos populares</p></div>';return}
+    var h='';sorted.forEach(function(s,i){var cat=CATS[s.cat]||CATS.personal;
+    h+='<div class="ti" onclick="viewSec(\''+s.id+'\')"><div class="ti-r">'+(i+1)+'</div><div style="flex:1"><div class="ti-t">'+esc(s.text)+'</div><div class="ti-s"><span style="color:'+cat.c+'">'+cat.i+' '+cat.n+'</span><span>❤️ '+totR(s)+'</span><span>💬 '+s.cm.length+'</span><span>'+tAgo(s.t)+'</span></div></div></div>'});
+    list.innerHTML=h;
+}
+
+function renderProfile(){
+    var u=S.user;var myP=S.secrets.filter(function(s){return s.ui===u.id}).length;
+    var myC=0;S.secrets.forEach(function(s){myC+=s.cm.filter(function(c){return c.u===u.id}).length});
+    var tR=Object.keys(S.reactions).length;var fC=S.favs.length;
+    var favS=S.secrets.filter(function(s){return S.favs.indexOf(s.id)>=0});
+    var maskedPin='••••';if(S.pin)maskedPin=S.pin.substring(0,1)+'•••'+S.pin.substring(3);
+
+    document.getElementById('prc').innerHTML=
+    '<div class="prc"><div class="pr-av">'+u.avatar+'</div><div class="pr-n">'+esc(u.name)+'</div>'+
+    '<div class="pr-pin"><span class="material-icons-round">vpn_key</span> PIN: '+maskedPin+'</div>'+
+    '<div class="pr-sts"><div class="pr-st"><div class="pr-st-n">'+myP+'</div><div class="pr-st-l">Publicaciones</div></div>'+
+    '<div class="pr-st"><div class="pr-st-n">'+tR+'</div><div class="pr-st-l">Reacciones</div></div>'+
+    '<div class="pr-st"><div class="pr-st-n">'+myC+'</div><div class="pr-st-l">Comentarios</div></div>'+
+    '<div class="pr-st"><div class="pr-st-n">'+fC+'</div><div class="pr-st-l">Guardados</div></div></div></div>'+
+
+    '<div class="pr-sec"><div class="pr-sec-t"><span class="material-icons-round">bookmark</span> Secretos guardados ('+fC+')</div>'+
+    (favS.length===0?'<div style="text-align:center;padding:22px;color:var(--tx2);font-size:12px">Toca la estrella en cualquier secreto para guardarlo aqui</div>':favS.map(postHTML).join(''))+'</div>'+
+
+    '<div class="pr-sec"><div class="pr-sec-t"><span class="material-icons-round">settings</span> Ajustes</div>'+
+    '<div class="pr-mi" onclick="changeAlias()"><span class="material-icons-round">edit</span><span>Cambiar alias anonimo</span><span class="material-icons-round" style="font-size:14px;color:var(--tx2)">chevron_right</span></div>'+
+    '<div class="pr-mi" onclick="resetAv()"><span class="material-icons-round">refresh</span><span>Cambiar avatar</span><span class="material-icons-round" style="font-size:14px;color:var(--tx2)">chevron_right</span></div>'+
+    '<div class="pr-mi danger" onclick="logout()"><span class="material-icons-round">logout</span><span>Cerrar sesion</span><span class="material-icons-round" style="font-size:14px">chevron_right</span></div></div>'+
+
+    '<div style="text-align:center;padding:16px 0;font-size:9px;color:var(--tx2);opacity:.35">Whisper v1.0 — Confesiones Anonimas<br>Tu identidad nunca sera revelada</div>';
+}
+
+function renderCatSel(){
+    var c=document.getElementById('c-cs');var h='';
+    for(var k in CATS){var cat=CATS[k];var sel=S.selCCat===k;
+    h+='<div class="co'+(sel?' sel':'')+'" data-c="'+k+'" style="'+(sel?'background:'+cat.g+';border-color:transparent;':'')+'">'+cat.i+' '+cat.n+'</div>'}
+    c.innerHTML=h;
+    c.querySelectorAll('.co').forEach(function(el){el.addEventListener('click',function(){S.selCCat=el.dataset.c;renderCatSel();updateCBtn()})});
+}
+
+function renderPage(){
+    switch(S.page){case'feed':renderFilters();renderFeed();break;case'explore':renderExplore();break;case'trending':renderTrending();break;case'profile':renderProfile();break}
+}
+
+// ===== ACCIONES =====
+function react(id,type,btn){
+    var s=S.secrets.find(function(x){return x.id===id});if(!s)return;
+    var prev=S.reactions[id];
+    if(prev===type){s.r[type]=Math.max(0,(s.r[type]||0)-1);delete S.reactions[id]}
+    else{if(prev)s.r[prev]=Math.max(0,(s.r[prev]||0)-1);s.r[type]=(s.r[type]||0)+1;S.reactions[id]=type}
+    if(btn){var em=btn.querySelector('.re');em.classList.remove('rp');void em.offsetWidth;em.classList.add('rp')}
+    saveUser();saveSecrets();renderPage();
+}
+
+function toggleFav(id){
+    var idx=S.favs.indexOf(id);
+    if(idx>=0){S.favs.splice(idx,1);toast('Quitado de guardados','')}
+    else{S.favs.push(id);toast('Secreto guardado','ok')}
+    saveUser();renderPage();
+}
+
+function openCm(id){
+    S.cmSec=id;var s=S.secrets.find(function(x){return x.id===id});if(!s)return;
+    var list=document.getElementById('cm-l');
+    list.innerHTML=!s.cm.length?'<div class="empty" style="padding:24px 0"><span class="material-icons-round" style="font-size:32px">chat_bubble_outline</span><p>Se el primero en comentar</p></div>'
+    :s.cm.map(function(c){return '<div class="cmi"><div class="cm-av">'+c.av+'</div><div><div class="cm-n">'+esc(c.n)+'</div><div class="cm-tx">'+esc(c.text)+'</div><div class="cm-tm">'+tAgo(c.t)+'</div></div></div>'}).join('');
+    document.getElementById('m-cm').classList.add('open');
+    document.getElementById('cm-in').value='';
+    setTimeout(function(){document.getElementById('cm-in').focus()},100);
+}
+function closeCm(){document.getElementById('m-cm').classList.remove('open');S.cmSec=null}
+function submitCm(){
+    var inp=document.getElementById('cm-in');var txt=inp.value.trim();
+    if(!txt||!S.cmSec)return;
+    var s=S.secrets.find(function(x){return x.id===S.cmSec});if(!s)return;
+    s.cm.push({id:uid(),text:txt,u:S.user.id,av:S.user.avatar,n:S.user.name,t:Date.now()});
+    saveSecrets();inp.value='';openCm(S.cmSec);toast('Comentario publicado','ok');
+}
+
+function viewSec(id){
+    var s=S.secrets.find(function(x){return x.id===id});if(!s)return;
+    var cat=CATS[s.cat]||CATS.personal;var isFav=S.favs.indexOf(id)>=0;
+    document.getElementById('m-vc').innerHTML=
+    '<div class="mh"></div>'+
+    '<div style="text-align:center;margin-bottom:16px"><div style="display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:'+cat.c+';background:'+cat.bg+';padding:4px 12px;border-radius:50px">'+cat.i+' '+cat.n+'</div></div>'+
+    '<div style="font-size:15px;line-height:1.72;text-align:center;margin-bottom:16px">'+esc(s.text)+'</div>'+
+    '<div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--tx2);margin-bottom:20px"><span style="font-size:18px">'+s.ua+'</span><span>'+esc(s.un)+'</span><span>·</span><span>'+tAgo(s.t)+'</span></div>'+
+    '<div style="display:flex;justify-content:center;gap:14px;margin-bottom:20px">'+
+        '<button onclick="react(\''+s.id+'\',\'heart\',this)" style="background:var(--card);border:1px solid var(--bdr);border-radius:50px;padding:6px 14px;color:var(--tx2);cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px">❤️ '+(s.r.heart||0)+'</button>'+
+        '<button onclick="react(\''+s.id+'\',\'sad\',this)" style="background:var(--card);border:1px solid var(--bdr);border-radius:50px;padding:6px 14px;color:var(--tx2);cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px">😢 '+(s.r.sad||0)+'</button>'+
+        '<button onclick="react(\''+s.id+'\',\'shocked\',this)" style="background:var(--card);border:1px solid var(--bdr);border-radius:50px;padding:6px 14px;color:var(--tx2);cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px">😮 '+(s.r.shocked||0)+'</button>'+
+        '<button onclick="react(\''+s.id+'\',\'laugh\',this)" style="background:var(--card);border:1px solid var(--bdr);border-radius:50px;padding:6px 14px;color:var(--tx2);cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px">😂 '+(s.r.laugh||0)+'</button>'+
+    '</div>'+
+    '<div style="display:flex;gap:8px">'+
+        '<button onclick="closeView();toggleFav(\''+s.id+'\');viewSec(\''+s.id+'\')" style="flex:1;padding:10px;border-radius:50px;background:var(--card);border:1px solid var(--bdr);color:'+(isFav?'var(--ac2)':'var(--tx2)')+';font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;font-family:inherit"><span class="material-icons-round" style="font-size:16px">'+(isFav?'bookmark':'bookmark_border')+'</span> '+(isFav?'Guardado':'Guardar')+'</button>'+
+        '<button onclick="closeView();openCm(\''+s.id+'\')" style="flex:1;padding:10px;border-radius:50px;background:var(--card);border:1px solid var(--bdr);color:var(--tx);font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;font-family:inherit"><span class="material-icons-round" style="font-size:16px">chat_bubble_outline</span> '+s.cm.length+' Comentarios</button>'+
+        '<button onclick="shareSec(\''+s.id+'\')" style="padding:10px 14px;border-radius:50px;background:var(--card);border:1px solid var(--bdr);color:var(--tx2);cursor:pointer"><span class="material-icons-round" style="font-size:16px">share</span></button>'+
+    '</div>';
+    document.getElementById('m-view').classList.add('open');
+}
+function closeView(){document.getElementById('m-view').classList.remove('open')}
+
+function shareSec(id){
+    var s=S.secrets.find(function(x){return x.id===id});if(!s)return;
+    var txt=s.text.substring(0,120)+(s.text.length>120?'...':'');
+    if(navigator.share){navigator.share({title:'Whisper',text:txt+'\n\n— Whisper'}).catch(function(){});}
+    else if(navigator.clipboard){navigator.clipboard.writeText(txt+'\n\n— Whisper').then(function(){toast('Copiado','ok')}).catch(function(){toast('No se pudo copiar','er')})}
+    else{toast('Copia el texto para compartir','')}
+}
+
+function openCreate(){
+    S.selCCat=null;document.getElementById('c-text').value='';
+    document.getElementById('c-cc').textContent='0 / 500';document.getElementById('c-cc').className='cc';
+    document.getElementById('c-sub').disabled=true;renderCatSel();
+    document.getElementById('m-create').classList.add('open');
+    setTimeout(function(){document.getElementById('c-text').focus()},100);
+}
+function closeCreate(){document.getElementById('m-create').classList.remove('open')}
+function updateCBtn(){
+    var t=document.getElementById('c-text').value.trim();var l=t.length;
+    var cc=document.getElementById('c-cc');cc.textContent=l+' / 500';
+    cc.className='cc'+(l>450?(l>490?' d':' w'):'');
+    document.getElementById('c-sub').disabled=!(t.length>=10&&S.selCCat);
+}
+function submitSec(){
+    var txt=document.getElementById('c-text').value.trim();if(txt.length<10||!S.selCCat)return;
+    S.secrets.unshift({id:'s_'+uid(),text:txt,cat:S.selCCat,r:{heart:0,sad:0,shocked:0,laugh:0},cm:[],t:Date.now(),ui:S.user.id,ua:S.user.avatar,un:S.user.name});
+    saveSecrets();closeCreate();toast('Secreto publicado anonimamente','ok');S.selCat='todas';navTo('feed');
+}
+
+function exploreCat(cat){S.selCat=cat;navTo('feed')}
+
+function changeAlias(){
+    var alias=prompt('Nuevo alias anonimo:'); // Solo para cambio de alias, prompt simple
+    // Mejor: usaremos un enfoque sin prompt
+    // Pero por simplicidad en archivo único, usamos un mini-modal inline
+    toast('Escribe tu nuevo alias en el perfil (proxima version)','');
+}
+
+// En realidad, mejor hago changeAlias sin prompt. Usaré un enfoque con el input del login temporal.
+// Pero para no complicar, haré que genere uno nuevo aleatorio con confirmación visual.
+function changeAlias(){
+    var oldName=S.user.name;
+    S.user.name=genName();
+    saveUser();renderProfile();
+    toast('Alias cambiado: '+S.user.name,'ok');
+}
+function resetAv(){S.user.avatar=genAv();saveUser();renderProfile();toast('Avatar cambiado','ok')}
+
+function logout(){
+    DB.clearSession();
+    S.user=null;S.pin=null;S.reactions={};S.favs={};S.secrets=[];S.page='feed';S.sq='';S.selCat='todas';
+    document.getElementById('app').classList.remove('vis');
+    document.querySelectorAll('.page').forEach(function(p){p.classList.remove('on')});
+    document.getElementById('page-feed').classList.add('on');
+    document.getElementById('sbar').classList.remove('open');
+    document.getElementById('sinput').value='';
+    transitionTo('login');
+}
+
+// ===== NAVEGACION =====
+function navTo(p){
+    S.page=p;
+    document.querySelectorAll('.page').forEach(function(e){e.classList.remove('on')});
+    document.getElementById('page-'+p).classList.add('on');
+    document.querySelectorAll('.nv').forEach(function(e){e.classList.toggle('on',e.dataset.p===p)});
+    renderPage();window.scrollTo(0,0);
+}
+
+// ===== PWA =====
+var defPrompt=null;
+function setupPWA(){
+    try{
+        var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0B0E17"/><text x="256" y="340" font-size="280" text-anchor="middle" fill="#FF4D6A">🔒</text></svg>';
+        var ib=new Blob([svg],{type:'image/svg+xml'});var iu=URL.createObjectURL(ib);
+        var mf={name:"Whisper - Confesiones Anonimas",short_name:"Whisper",description:"Confiesa tus secretos de forma anonima",start_url:location.href.split('?')[0],display:"standalone",background_color:"#0B0E17",theme_color:"#0B0E17",orientation:"portrait",icons:[{src:iu,sizes:"512x512",type:"image/svg+xml",purpose:"any maskable"}]};
+        var mb=new Blob([JSON.stringify(mf)],{type:'application/json'});var mu=URL.createObjectURL(mb);
+        var lk=document.createElement('link');lk.rel='manifest';lk.href=mu;document.head.appendChild(lk);
+    }catch(e){}
+    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();defPrompt=e});
+    window.addEventListener('appinstalled',function(){defPrompt=null;toast('App instalada','ok')});
+}
+
+// ===== INIT =====
+function init(){
+    try{loadSecrets()}catch(e){S.secrets=JSON.parse(JSON.stringify(INIT))}
+
+    // Splash timer
+    setTimeout(function(){
+        // Verificar sesión guardada
+        var sessPin=DB.getSession();
+        if(sessPin){
+            var acc=DB.getAcc(sessPin);
+            if(acc){
+                S.pin=sessPin;S.user=acc.user;S.reactions=acc.reactions||{};S.favs=acc.favs||[];
+                // Ir directo al app si ya hizo onboarding
+                transitionTo(acc.onboarded?'app':'onboard');
+                return;
+            }
+        }
+        // No hay sesión, mostrar login
+        transitionTo('login');
+    },1500);
+
+    initLogin();
+    initOB();
+    setupPWA();
+
+    // Nav
+    document.querySelectorAll('.nv').forEach(function(el){el.addEventListener('click',function(){navTo(el.dataset.p)})});
+    document.getElementById('btn-create').addEventListener('click',openCreate);
+
+    // Modales cerrar al fondo
+    document.getElementById('m-create').addEventListener('click',function(e){if(e.target===this)closeCreate()});
+    document.getElementById('m-cm').addEventListener('click',function(e){if(e.target===this)closeCm()});
+    document.getElementById('m-view').addEventListener('click',function(e){if(e.target===this)closeView()});
+
+    // Crear
+    document.getElementById('c-text').addEventListener('input',updateCBtn);
+    document.getElementById('c-sub').addEventListener('click',submitSec);
+
+    // Comentarios
+    document.getElementById('cm-snd').addEventListener('click',submitCm);
+    document.getElementById('cm-in').addEventListener('keydown',function(e){if(e.key==='Enter')submitCm()});
+
+    // Buscar
+    document.getElementById('btn-search').addEventListener('click',function(){
+        var bar=document.getElementById('sbar');var isOpen=bar.classList.contains('open');
+        bar.classList.toggle('open',!isOpen);
+        if(!isOpen)document.getElementById('sinput').focus();
+        else{S.sq='';document.getElementById('sinput').value='';renderFeed()}
+    });
+    document.getElementById('sinput').addEventListener('input',function(e){S.sq=e.target.value;renderFeed()});
+
+    // Escape
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeCreate();closeCm();closeView()}});
+}
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+</script>
+</body>
+</html>
